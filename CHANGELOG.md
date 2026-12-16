@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The performance skill (2.0.1) now limits its service worker example to public, immutable assets in a versioned cache. A temporary 404 or a private response no longer prevents a fresh request.
+
+### Added
+
+- A browser regression test runs the service worker example directly from the performance guide and checks recovery, cache reuse and cleanup.
+
 ## 2.0.0
 
 Version 2 moves the skills from broad source-first advice to evidence-led audits.

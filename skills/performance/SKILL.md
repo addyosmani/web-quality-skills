@@ -4,7 +4,7 @@ description: Optimize web performance for faster loading and better user experie
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.0"
+  version: "2.0.1"
 ---
 
 # Performance optimization
@@ -246,24 +246,54 @@ Cache-Control: private, max-age=0, must-revalidate
 ```
 
 ### Service worker caching
+
+[`Cache.put()`](https://developer.mozilla.org/en-US/docs/Web/API/Cache/put) can store a 404 or a response marked `no-store`. A cache-first handler that saves every response can keep serving a temporary error after the server recovers.
+
+Limit cache-first handling to fingerprinted assets that are identical for every user. Generate the allowlist from your public build manifest. Use an app-specific cache prefix, bump the version on deployment and keep older assets available on the server for open tabs.
+
 ```javascript
-// Cache-first for static assets
-self.addEventListener('fetch', (event) => {
-  if (event.request.destination === 'image' ||
-      event.request.destination === 'style' ||
-      event.request.destination === 'script') {
-    event.respondWith(
-      caches.match(event.request).then((cached) => {
-        return cached || fetch(event.request).then((response) => {
-          const clone = response.clone();
-          caches.open('static-v1').then((cache) => cache.put(event.request, clone));
-          return response;
-        });
-      })
-    );
-  }
+const prefix = 'my-app-assets-';
+const cacheName = prefix + 'v2';
+const assets = new Set(['/assets/app.a1b2c3.js', '/assets/site.d4e5f6.css']);
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(key => key.startsWith(prefix) && key !== cacheName)
+    .map(key => caches.delete(key)))));
 });
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin ||
+      url.search || !assets.has(url.pathname) ||
+      !['script', 'style', 'image'].includes(request.destination) ||
+      request.headers.has('Authorization') || request.headers.has('Range')) return;
+
+  event.respondWith(serveAsset(event));
+});
+
+async function serveAsset(event) {
+  const { request } = event;
+  const cache = await caches.open(cacheName).catch(() => null);
+  const hit = await cache?.match(request).catch(() => null);
+  if (hit) return hit;
+
+  // On a miss, bypass the HTTP cache too. It may still hold a stale error.
+  const response = await fetch(request, { credentials: 'omit', cache: 'no-store' });
+  const directives = (response.headers.get('Cache-Control') || '').toLowerCase()
+    .split(',').map(part => part.split('=')[0].trim());
+  if (cache && response.status === 200 && !response.redirected &&
+      directives.includes('public') && directives.includes('immutable') &&
+      !directives.some(d => ['private', 'no-store', 'no-cache'].includes(d))) {
+    // Keep the worker alive for the write without delaying the network response.
+    event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
+  }
+  return response;
+}
 ```
+
+Verify recovery with a script that returns 404 once and then a public, immutable 200. Three loads should return 404, 200, 200 with only two requests reaching the server. Keep personalized content and API responses out of this cache.
 
 ## Runtime performance
 
