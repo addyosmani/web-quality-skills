@@ -4,7 +4,7 @@ description: Optimize Core Web Vitals (LCP, INP, CLS) for better page experience
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.0"
+  version: "2.0.1"
 ---
 
 # Core Web Vitals optimization
@@ -24,13 +24,15 @@ If only source code is available, identify likely causes but do not claim that L
 
 ## The three metrics
 
-| Metric | Measures | Good | Needs work | Poor |
+| Metric | Measures | Good | Needs improvement | Poor |
 |--------|----------|------|------------|------|
-| **LCP** | Loading | ≤ 2.5s | 2.5s – 4s | > 4s |
-| **INP** | Interactivity | ≤ 200ms | 200ms – 500ms | > 500ms |
-| **CLS** | Visual Stability | ≤ 0.1 | 0.1 – 0.25 | > 0.25 |
+| **LCP** | Loading | ≤ 2.5s | > 2.5s and ≤ 4s | > 4s |
+| **INP** | Interactivity | ≤ 200ms | > 200ms and ≤ 500ms | > 500ms |
+| **CLS** | Visual Stability | ≤ 0.1 | > 0.1 and ≤ 0.25 | > 0.25 |
 
-Google measures at the **75th percentile** — 75% of page visits must meet "Good" thresholds.
+Compare each metric's field **75th percentile (p75)** with its [thresholds](https://web.dev/articles/defining-core-web-vitals-thresholds) for the same URL or origin, device class and time window. All three must be good for a complete pass. For example, 2.5s LCP, 200ms INP and 0.1 CLS pass together.
+
+If a value is missing and the others are good, report **insufficient evidence** for the three-metric assessment. Report any measured misses separately. When quoting [PageSpeed Insights](https://developers.google.com/speed/docs/insights/v5/about), preserve its own result. It can pass with good LCP and CLS when INP data is insufficient.
 
 ---
 
