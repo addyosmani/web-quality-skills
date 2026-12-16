@@ -10,29 +10,49 @@ Prefer the `web-vitals` library over hand-written `PerformanceObserver` code. It
 
 ## Minimal collection pattern
 
+Use the app's route name and collection policy. Here, `APP_ROUTE_NAME` identifies the initial page and `rumAllowed()` returns true only when the app permits collection. Replace these hooks with your own. Skip unknown routes and wait for an affirmative decision before registering observers.
+
 ```javascript
 import {onCLS, onINP, onLCP} from 'web-vitals';
 
-function sendToRum({name, value, rating, id, navigationType}) {
+// Capture the document's route before any client-side navigation.
+const routes = new Map([
+  ['catalog', '/products'],
+  ['product', '/products/:id']
+]);
+const route = routes.get(window.APP_ROUTE_NAME);
+
+function sendToRum({name, value, rating, navigationType}) {
+  // The app may have withdrawn permission since registration.
+  if (window.rumAllowed?.() !== true) return;
+
   const body = JSON.stringify({
     name,
     value,
     rating,
-    id,
     navigationType,
-    path: location.pathname,
-    release: window.APP_RELEASE
+    route,
+    release: window.APP_RELEASE // Public build label only.
   });
 
-  if (!navigator.sendBeacon?.('/rum', body)) {
-    fetch('/rum', {method: 'POST', body, keepalive: true});
-  }
+  fetch('/rum', {
+    method: 'POST',
+    body,
+    keepalive: true,
+    referrerPolicy: 'no-referrer',
+    credentials: 'omit',
+    redirect: 'error'
+  }).catch(() => {}); // A failed report should not interrupt the page.
 }
 
-onCLS(sendToRum);
-onINP(sendToRum);
-onLCP(sendToRum);
+if (route && window.rumAllowed?.() === true) {
+  onCLS(sendToRum);
+  onINP(sendToRum);
+  onLCP(sendToRum);
+}
 ```
+
+Even with a fixed payload, a same-origin `Referer` can include the page path and query. Use [fetch with keepalive](https://developer.mozilla.org/en-US/docs/Web/API/RequestInit#keepalive) to control the referrer and credentials for this request. The example assumes an endpoint that accepts reports without cookies. For client-side routing, keep the template tied to the measured navigation or omit route attribution.
 
 Adapt the payload to the existing backend. Do not include query strings, user-entered text, full DOM fragments, or other personal data. The `web-vitals/attribution` build can add element or script details; review them and send only explicit, low-cardinality fields that fit the site's privacy model.
 

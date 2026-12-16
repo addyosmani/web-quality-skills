@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The performance skill (2.0.1) now uses allowlisted route templates in the RUM example. Reports omit referrers and credentials and respect the app's collection decision at registration and delivery.
+
+### Added
+
+- A browser regression test checks the RUM payload, request headers and behavior when a route is unknown or collection is blocked.
+
 ## 2.0.0
 
 Version 2 moves the skills from broad source-first advice to evidence-led audits.
