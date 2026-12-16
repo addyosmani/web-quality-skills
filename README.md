@@ -162,10 +162,11 @@ Specialized skill for the three Core Web Vitals that describe loading, responsiv
 
 **Trigger phrases:** "Core Web Vitals", "LCP", "INP", "CLS", "page experience"
 
-**Metrics covered:**
-- **LCP** (Largest Contentful Paint) < 2.5s
-- **INP** (Interaction to Next Paint) < 200ms
-- **CLS** (Cumulative Layout Shift) < 0.1
+**Good field values at the 75th percentile (p75)**
+
+- **LCP** (Largest Contentful Paint) ≤ 2.5s
+- **INP** (Interaction to Next Paint) ≤ 200ms
+- **CLS** (Cumulative Layout Shift) ≤ 0.1
 
 ### accessibility
 
@@ -211,11 +212,11 @@ Modern web development standards and security practices.
 
 | Metric | Good | Needs improvement | Poor |
 |--------|------|-------------------|------|
-| LCP | ≤ 2.5s | 2.5s – 4.0s | > 4.0s |
-| INP | ≤ 200ms | 200ms – 500ms | > 500ms |
-| CLS | ≤ 0.1 | 0.1 – 0.25 | > 0.25 |
+| LCP | ≤ 2.5s | > 2.5s and ≤ 4s | > 4s |
+| INP | ≤ 200ms | > 200ms and ≤ 500ms | > 500ms |
+| CLS | ≤ 0.1 | > 0.1 and ≤ 0.25 | > 0.25 |
 
-Field Core Web Vitals are assessed at the 75th percentile; these thresholds are not a claim about a single lab run.
+Compare each [Core Web Vital](https://web.dev/articles/vitals) at the 75th percentile for the same field population and time window. Report individual lab runs separately.
 
 ### Starting performance budget recommendations
 
